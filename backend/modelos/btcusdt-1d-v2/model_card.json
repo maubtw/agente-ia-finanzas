@@ -1,0 +1,386 @@
+{
+  "version": "btcusdt-1d-v2",
+  "tipo": "sklearn",
+  "estimador": "GBR(n=300,prof=3,lr=0.05)",
+  "sintetico": false,
+  "descripcion": "GBR(n=300,prof=3,lr=0.05) entrenado con TR; configuración elegida por RMSE en VA entre 12 candidatos (GradientBoosting y MLP).",
+  "simbolo": "BTCUSDT",
+  "intervalo": "1d",
+  "columnas": [
+    "r_t-0",
+    "r_t-1",
+    "r_t-2",
+    "r_t-3",
+    "r_t-4",
+    "r_t-5",
+    "r_t-6",
+    "r_t-7",
+    "r_t-8",
+    "r_t-9",
+    "r_t-10",
+    "r_t-11",
+    "r_t-12",
+    "r_t-13",
+    "r_t-14",
+    "r_t-15",
+    "r_t-16",
+    "r_t-17",
+    "r_t-18",
+    "r_t-19",
+    "dist_sma20",
+    "vol20",
+    "rsi14",
+    "atr14_pct"
+  ],
+  "objetivo": "y_t = P_{t+1} / P_t - 1 (rendimiento simple del siguiente día, cierre a cierre)",
+  "entradas": "Variables calculadas con velas diarias CERRADAS y consecutivas hasta t (UTC); ver backend/app/features/indicadores.py",
+  "archivos": {
+    "modelo": {
+      "nombre": "modelo.pkl",
+      "sha256": "c45e9e48506a129b7478e66f33f469d1d8b9c6666845608a99691eac4f508d4e"
+    },
+    "escalador": {
+      "nombre": "escalador.pkl",
+      "sha256": "c067824c5933ee94e9e04c65726432a07764b7892e86b2860825c5c5aef30f63"
+    },
+    "modelo_lineal": {
+      "nombre": "modelo_lineal.pkl",
+      "sha256": "3ca9a941ebb577af44e919a6f84d721c1797e3d4ad0294abd21766bb8fb40cc0"
+    }
+  },
+  "versiones": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "caso_prueba": {
+    "semilla": 42,
+    "entrada": [
+      0.009141512392632941,
+      -0.031199523187214865,
+      0.022513535874193715,
+      0.028216941491736414,
+      -0.05853105565961509,
+      -0.039065385205869545,
+      0.003835212095018561,
+      -0.009487277770307466,
+      -0.0005040347251286638,
+      -0.025591317827207402,
+      0.026381939245884854,
+      0.02333375806286845,
+      0.0019809209268364814,
+      0.033817236209040986,
+      0.014025280267561368,
+      -0.025778773886497148,
+      0.011062523522474966,
+      -0.028766478024869965,
+      0.026353509039218175,
+      -0.0014977773295875869,
+      -0.009243118177263029,
+      0.023190704555960586,
+      68.82792097579613,
+      0.03845470517931198
+    ],
+    "salida_esperada": 0.0019356440456198575
+  },
+  "creado": "2026-12-01T19:37:36+00:00",
+  "datos": {
+    "archivo": "btcusdt_1d_2026-12-01.csv",
+    "sha256": "1923f33953e62ad60fbc112aac40e8a7a3c5e1ce24255d597e92da849da123e8",
+    "periodo": {
+      "desde": "2017-10-25",
+      "hasta": "2026-11-30"
+    }
+  },
+  "cortes": {
+    "TR": {
+      "filas": 2282,
+      "desde": "2017-11-14",
+      "hasta": "2024-03-26",
+      "objetivo_desde": "2017-11-15",
+      "objetivo_hasta": "2024-03-27"
+    },
+    "VA": {
+      "filas": 489,
+      "desde": "2024-03-27",
+      "hasta": "2025-07-28",
+      "objetivo_desde": "2024-03-28",
+      "objetivo_hasta": "2025-07-29"
+    },
+    "TE": {
+      "filas": 489,
+      "desde": "2025-07-29",
+      "hasta": "2026-11-29",
+      "objetivo_desde": "2025-07-30",
+      "objetivo_hasta": "2026-11-30"
+    }
+  },
+  "metricas": {
+    "TR": {
+      "cero": {
+        "n": 2282,
+        "MAE": 0.02561416893740427,
+        "RMSE": 0.03887800033521699,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 2282,
+        "MAE": 0.02562108953227424,
+        "RMSE": 0.03839205498558171,
+        "precision_direccional": 0.5262927256792288,
+        "p_valor_vs_50pct": 0.0063591314557469875
+      },
+      "ml": {
+        "n": 2282,
+        "MAE": 0.019843011161327178,
+        "RMSE": 0.027739751636755846,
+        "precision_direccional": 0.6971954425942156,
+        "p_valor_vs_50pct": 1.9741527930140497e-81
+      },
+      "siempre_sube_precision_direccional": 0.5100788781770377
+    },
+    "VA": {
+      "cero": {
+        "n": 489,
+        "MAE": 0.01790928552308663,
+        "RMSE": 0.024999580330456093,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 489,
+        "MAE": 0.018115945659028628,
+        "RMSE": 0.025096951489094913,
+        "precision_direccional": 0.5378323108384458,
+        "p_valor_vs_50pct": 0.051716405180014906
+      },
+      "ml": {
+        "n": 489,
+        "MAE": 0.017963960716073618,
+        "RMSE": 0.024893032514536572,
+        "precision_direccional": 0.5132924335378323,
+        "p_valor_vs_50pct": 0.29370494839148475
+      },
+      "siempre_sube_precision_direccional": 0.5112474437627812
+    },
+    "TE": {
+      "cero": {
+        "n": 489,
+        "MAE": 0.015640601024412323,
+        "RMSE": 0.022240396637543014,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 489,
+        "MAE": 0.016123519031274083,
+        "RMSE": 0.022528938511144576,
+        "precision_direccional": 0.5010224948875256,
+        "p_valor_vs_50pct": 0.4999999999999991
+      },
+      "ml": {
+        "n": 489,
+        "MAE": 0.016026072332798905,
+        "RMSE": 0.02244580447506555,
+        "precision_direccional": 0.523517382413088,
+        "p_valor_vs_50pct": 0.1598992118883391
+      },
+      "siempre_sube_precision_direccional": 0.4785276073619632
+    }
+  },
+  "seleccion_va": [
+    {
+      "modelo": "GBR(n=300,prof=3,lr=0.05)",
+      "RMSE_VA": 0.024893032514536572,
+      "MAE_VA": 0.017963960716073618
+    },
+    {
+      "modelo": "GBR(n=300,prof=2,lr=0.05)",
+      "RMSE_VA": 0.024948092024250933,
+      "MAE_VA": 0.01792742255539145
+    },
+    {
+      "modelo": "GBR(n=100,prof=2,lr=0.01)",
+      "RMSE_VA": 0.024962651742872943,
+      "MAE_VA": 0.017922295789856078
+    },
+    {
+      "modelo": "GBR(n=100,prof=3,lr=0.01)",
+      "RMSE_VA": 0.024969683944823278,
+      "MAE_VA": 0.017924358209959187
+    },
+    {
+      "modelo": "GBR(n=100,prof=2,lr=0.05)",
+      "RMSE_VA": 0.024979958385541973,
+      "MAE_VA": 0.017935610220940396
+    },
+    {
+      "modelo": "GBR(n=300,prof=3,lr=0.01)",
+      "RMSE_VA": 0.024994140246685916,
+      "MAE_VA": 0.017932126025878292
+    },
+    {
+      "modelo": "GBR(n=300,prof=2,lr=0.01)",
+      "RMSE_VA": 0.024994956599596628,
+      "MAE_VA": 0.01793816349780248
+    },
+    {
+      "modelo": "GBR(n=100,prof=3,lr=0.05)",
+      "RMSE_VA": 0.025011154403186985,
+      "MAE_VA": 0.017951500583736294
+    },
+    {
+      "modelo": "MLP(capas=(32, 16),alpha=1.0)",
+      "RMSE_VA": 0.025109707523133927,
+      "MAE_VA": 0.01808967277594434
+    },
+    {
+      "modelo": "MLP(capas=(16,),alpha=1.0)",
+      "RMSE_VA": 0.031253657086876795,
+      "MAE_VA": 0.02298145981916634
+    },
+    {
+      "modelo": "MLP(capas=(32, 16),alpha=0.01)",
+      "RMSE_VA": 0.061256990883162867,
+      "MAE_VA": 0.04705284010871536
+    },
+    {
+      "modelo": "MLP(capas=(16,),alpha=0.01)",
+      "RMSE_VA": 0.07176998564898965,
+      "MAE_VA": 0.05427769962200169
+    }
+  ],
+  "walk_forward": [
+    {
+      "pliegue": 1,
+      "entrena_hasta": "2021-10-11",
+      "evalua_desde": "2021-10-12",
+      "evalua_hasta": "2022-07-15",
+      "cero": {
+        "n": 277,
+        "MAE": 0.025651835713509714,
+        "RMSE": 0.035386060342525005,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 277,
+        "MAE": 0.0259521616626999,
+        "RMSE": 0.035748588896303585,
+        "precision_direccional": 0.48014440433212996,
+        "p_valor_vs_50pct": 0.7645159669836764
+      },
+      "ml": {
+        "n": 277,
+        "MAE": 0.026980436782078676,
+        "RMSE": 0.03622984832331055,
+        "precision_direccional": 0.5126353790613718,
+        "p_valor_vs_50pct": 0.35927022458436547
+      }
+    },
+    {
+      "pliegue": 2,
+      "entrena_hasta": "2022-07-15",
+      "evalua_desde": "2022-07-16",
+      "evalua_hasta": "2023-04-18",
+      "cero": {
+        "n": 277,
+        "MAE": 0.019027463786683026,
+        "RMSE": 0.02905665326575894,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 277,
+        "MAE": 0.019694004599804908,
+        "RMSE": 0.029526096916077358,
+        "precision_direccional": 0.4981949458483754,
+        "p_valor_vs_50pct": 0.5478109212223707
+      },
+      "ml": {
+        "n": 277,
+        "MAE": 0.02011825286270782,
+        "RMSE": 0.030034843121055265,
+        "precision_direccional": 0.5090252707581228,
+        "p_valor_vs_50pct": 0.4050611707155787
+      }
+    },
+    {
+      "pliegue": 3,
+      "entrena_hasta": "2023-04-18",
+      "evalua_desde": "2023-04-19",
+      "evalua_hasta": "2024-01-20",
+      "cero": {
+        "n": 277,
+        "MAE": 0.014172094835543745,
+        "RMSE": 0.021294559157819082,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 277,
+        "MAE": 0.01492413063561603,
+        "RMSE": 0.021768492547245524,
+        "precision_direccional": 0.4981949458483754,
+        "p_valor_vs_50pct": 0.5478109212223707
+      },
+      "ml": {
+        "n": 277,
+        "MAE": 0.014982751546310895,
+        "RMSE": 0.02176668925570311,
+        "precision_direccional": 0.48736462093862815,
+        "p_valor_vs_50pct": 0.6845858928370769
+      }
+    },
+    {
+      "pliegue": 4,
+      "entrena_hasta": "2024-01-20",
+      "evalua_desde": "2024-01-21",
+      "evalua_hasta": "2024-10-23",
+      "cero": {
+        "n": 277,
+        "MAE": 0.020085158646198958,
+        "RMSE": 0.027660126678935346,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 277,
+        "MAE": 0.020146512385101997,
+        "RMSE": 0.02773183858151358,
+        "precision_direccional": 0.5451263537906137,
+        "p_valor_vs_50pct": 0.07458238484583793
+      },
+      "ml": {
+        "n": 277,
+        "MAE": 0.020127433628615743,
+        "RMSE": 0.02743055172119966,
+        "precision_direccional": 0.5270758122743683,
+        "p_valor_vs_50pct": 0.2001450654787236
+      }
+    },
+    {
+      "pliegue": 5,
+      "entrena_hasta": "2024-10-23",
+      "evalua_desde": "2024-10-24",
+      "evalua_hasta": "2025-07-28",
+      "cero": {
+        "n": 278,
+        "MAE": 0.01713406378298666,
+        "RMSE": 0.024514495803511005,
+        "precision_direccional": null
+      },
+      "lineal": {
+        "n": 278,
+        "MAE": 0.017239676060355598,
+        "RMSE": 0.024384530607626402,
+        "precision_direccional": 0.5359712230215827,
+        "p_valor_vs_50pct": 0.12721714128418138
+      },
+      "ml": {
+        "n": 278,
+        "MAE": 0.01740636040635115,
+        "RMSE": 0.024515383591288752,
+        "precision_direccional": 0.4892086330935252,
+        "p_valor_vs_50pct": 0.662657834126356
+      }
+    }
+  ],
+  "umbral_vol_p95": 0.06438417446514376,
+  "te_evaluado": true,
+  "semilla": 42
+}

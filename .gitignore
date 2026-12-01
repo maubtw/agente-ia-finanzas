@@ -24,3 +24,7 @@ dist/
 
 # Modelo sintético (se regenera con: python -m scripts.exportar_modelo --sintetico)
 backend/modelos/sintetico/
+
+# Base de datos local del agente Paper
+backend/*.sqlite3
+backend/*.sqlite3-*

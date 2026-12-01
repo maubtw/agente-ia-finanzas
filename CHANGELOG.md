@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Fases hacia 1.0.0
 - Fase 1 (arquitectura y seguridad): backend separado en data/ features/ model/ strategy/ risk/ broker/ ai/ engine/ storage/ api/; cliente HTTP único con lista blanca (solo GET de datos públicos; lo demás → 403 `OPERACION_REAL_BLOQUEADA` + bitácora); arranque rechazado si `TRADING_MODE`≠paper o hay claves de trading; rutas de control con X-API-Key; errores `{error, codigo, fuente}`; banner de simulación; `docs/SEGURIDAD.md`.
+- Fase 2 (datos, modelo y validación): 3,323 velas diarias cerradas de MEXC versionadas en `data/` con auditoría; 24 variables solo hasta t; partición 70/15/15 por fecha del objetivo con asserts; GBR elegido en VA contra pronóstico cero y regresión lineal; walk-forward de 5 pliegues; TE evaluado una vez (el GBR **no** supera al pronóstico cero); model card y `docs/MODELO.md`.
 
 ### Añadido
 - Modelo de pronóstico versionado en `backend/modelos/<versión>/` con `contrato.json`: orden de las 20 variables, objetivo, versiones de scikit-learn/numpy, SHA-256 de cada archivo y caso de prueba.

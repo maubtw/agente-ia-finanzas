@@ -1,0 +1,8 @@
+{
+  "simbolo": "BTCUSDT",
+  "paso_cantidad": 1e-06,
+  "cantidad_minima": 1e-06,
+  "decimales_precio": 2,
+  "nocional_minimo": 1.0,
+  "fuente": "MEXC"
+}
