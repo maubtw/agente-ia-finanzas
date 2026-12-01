@@ -25,7 +25,8 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import StandardScaler
 
-from app.modelo import ModeloError, cargar, columnas_esperadas, escribir_contrato
+from app.errors import ModeloError
+from app.model.registro import cargar, columnas_esperadas, escribir_contrato
 
 MODELOS = Path(__file__).resolve().parents[1] / "modelos"
 

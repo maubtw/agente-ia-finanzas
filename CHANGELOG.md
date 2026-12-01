@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Fases hacia 1.0.0
+- Fase 1 (arquitectura y seguridad): backend separado en data/ features/ model/ strategy/ risk/ broker/ ai/ engine/ storage/ api/; cliente HTTP único con lista blanca (solo GET de datos públicos; lo demás → 403 `OPERACION_REAL_BLOQUEADA` + bitácora); arranque rechazado si `TRADING_MODE`≠paper o hay claves de trading; rutas de control con X-API-Key; errores `{error, codigo, fuente}`; banner de simulación; `docs/SEGURIDAD.md`.
+
 ### Añadido
 - Modelo de pronóstico versionado en `backend/modelos/<versión>/` con `contrato.json`: orden de las 20 variables, objetivo, versiones de scikit-learn/numpy, SHA-256 de cada archivo y caso de prueba.
 - Carga segura: hashes verificados antes de abrir los `.pkl`, versión de scikit-learn comprobada y caso de prueba repetido al arrancar.

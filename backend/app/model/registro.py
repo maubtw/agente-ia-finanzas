@@ -24,6 +24,8 @@ import joblib
 import numpy as np
 import sklearn
 
+from ..errors import DatosInsuficientesError, ModeloError
+
 log = logging.getLogger("agente.modelo")
 
 DIA_MS = 86_400_000
@@ -31,14 +33,6 @@ TIPOS_SOPORTADOS = {"sklearn"}  # el modelo profundo (ONNX) se agregará cuando 
 CAMPOS_CONTRATO = {"version", "tipo", "sintetico", "simbolo", "intervalo", "n_rezagos", "columnas",
                    "objetivo", "archivos", "versiones", "caso_prueba"}
 TOLERANCIA_CASO = 1e-9
-
-
-class ModeloError(Exception):
-    """El modelo o su contrato no son válidos; el pronóstico no se puede emitir."""
-
-
-class DatosInsuficientesError(Exception):
-    """Las velas disponibles no permiten construir las variables del contrato."""
 
 
 def columnas_esperadas(n: int) -> list[str]:

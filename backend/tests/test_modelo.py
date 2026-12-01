@@ -7,9 +7,12 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from app import config as config_mod
 from app import main
+from app.api.deps import cliente_http, modelo_actual
 from app.config import config
-from app.modelo import DIA_MS, ModeloError, cargar
+from app.errors import ModeloError
+from app.model.registro import DIA_MS, cargar
 from scripts.exportar_modelo import sintetico
 
 N = 20
@@ -55,10 +58,12 @@ def cliente(modelo, filas):
     async def _http():
         yield mock
 
-    main.app.dependency_overrides[main.cliente_http] = _http
+    main.app.dependency_overrides[cliente_http] = _http
     if modelo is not None:
-        main.app.dependency_overrides[main.modelo_actual] = lambda: modelo
-    return TestClient(main.app)
+        main.app.dependency_overrides[modelo_actual] = lambda: modelo
+    c = TestClient(main.app)
+    c.__enter__()
+    return c
 
 
 def cierres_prueba(n=N + 2):
@@ -100,10 +105,12 @@ def test_simbolo_fuera_del_contrato(modelo):
 
 
 def test_sin_modelo_responde_503():
+    c = cliente(None, velas_mexc(cierres_prueba()))
     main.app.state.modelo, main.app.state.modelo_error = None, "No existe contrato.json"
-    r = cliente(None, velas_mexc(cierres_prueba())).get("/api/pronostico")
-    assert r.status_code == 503 and "No existe contrato.json" in r.json()["detail"]
-    assert TestClient(main.app).get("/api/modelo/estado").json() == {"cargado": False, "motivo": "No existe contrato.json"}
+    r = c.get("/api/pronostico")
+    assert r.status_code == 503 and "No existe contrato.json" in r.json()["error"]
+    assert r.json()["codigo"] == "MODELO_NO_DISPONIBLE"
+    assert c.get("/api/modelo/estado").json() == {"cargado": False, "motivo": "No existe contrato.json"}
 
 
 def _copia(dir_modelo, tmp_path):
@@ -153,17 +160,17 @@ def test_contrato_ausente(tmp_path):
 
 
 def test_verificar_solo_con_clave_del_modelo(modelo, monkeypatch):
-    monkeypatch.setattr(main, "config", type(config)(api_key="control", modelo_api_key="clave-modelo"))
+    monkeypatch.setattr(config_mod, "config", type(config)(api_key="control", modelo_api_key="clave-modelo"))
     c = cliente(modelo, [])
     assert c.get("/api/modelo/verificar").status_code == 401
     assert c.get("/api/modelo/verificar", headers={"X-API-Key": "control"}).status_code == 401
     r = c.get("/api/modelo/verificar", headers={"X-API-Key": "clave-modelo"})
     assert r.status_code == 200 and r.json()["caso_prueba"] == "ok" and r.json()["hashes"] == "ok"
     # la clave del modelo no abre rutas de control
-    assert c.get("/api/control/estado", headers={"X-API-Key": "clave-modelo"}).status_code == 401
+    assert c.post("/api/agente/iniciar", headers={"X-API-Key": "clave-modelo"}).status_code == 401
 
 
 def test_verificar_sin_clave_configurada_responde_503(modelo, monkeypatch):
-    monkeypatch.setattr(main, "config", type(config)(modelo_api_key=""))
+    monkeypatch.setattr(config_mod, "config", type(config)(modelo_api_key=""))
     r = cliente(modelo, []).get("/api/modelo/verificar", headers={"X-API-Key": "x"})
-    assert r.status_code == 503 and "MODELO_API_KEY" in r.json()["detail"]
+    assert r.status_code == 503 and "MODELO_API_KEY" in r.json()["error"]

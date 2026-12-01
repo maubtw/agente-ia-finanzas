@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api, type Mercado } from '../api'
+import { api, mensajeError, type Mercado } from '../api'
 
 const mercados = ref<Mercado[]>([])
 const busqueda = ref('')
@@ -18,7 +18,7 @@ async function cargar() {
     mercados.value = (await api.mercados(15, busqueda.value.trim())).mercados
     actualizado.value = new Date()
   } catch (e) {
-    error.value = (e as Error).message
+    error.value = mensajeError(e)
   } finally {
     cargando.value = false
   }

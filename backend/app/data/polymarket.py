@@ -1,4 +1,7 @@
-"""Mercados de predicción de Polymarket vía Gamma API pública (solo lectura).
+"""Mercados de predicción de Polymarket vía Gamma API pública (solo lectura, solo informativo).
+
+El agente NO opera en Polymarket: estos datos solo se muestran en la UI y nunca entran al
+prompt del LLM ni a las reglas (texto externo = datos, no instrucciones).
 
 Solo se consultan mercados de la etiqueta «Crypto» de Polymarket; el resto de categorías
 (política, deportes, etc.) no se exponen. El filtro es fijo, no configurable.
@@ -10,7 +13,8 @@ import json
 import httpx
 
 from ..config import config
-from ..errors import get_json
+from ..errors import ProveedorError
+from .http import get_json
 
 FUENTE = "Polymarket"
 # Etiqueta «Crypto» de Gamma (GET /tags/slug/crypto → id 21).
@@ -59,6 +63,8 @@ async def mercados(cliente: httpx.AsyncClient, limite: int = 20, busqueda: str =
     crudo = await get_json(cliente, FUENTE, f"{config.polymarket_url}/markets",
                            {"active": "true", "closed": "false", "tag_id": TAG_CRIPTO_ID,
                             "order": "volumeNum", "ascending": "false", "limit": 200})
+    if not isinstance(crudo, list):
+        raise ProveedorError("Gamma /markets no devolvió una lista", FUENTE)
     filas = [normalizar(m) for m in crudo if isinstance(m, dict)]
     if busqueda:
         b = busqueda.lower()

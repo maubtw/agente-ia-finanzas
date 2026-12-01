@@ -6,18 +6,24 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from app import config as config_mod
 from app import main
+from app.api.deps import cliente_http
 from app.config import config
+from app.data.http import crear_cliente
 
 
 def cliente_con(handler):
-    mock = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    """Cliente real con lista blanca, pero con transporte simulado (no sale a internet)."""
+    mock = crear_cliente(config, interno=httpx.MockTransport(handler))
 
     async def _dep():
         yield mock
 
-    main.app.dependency_overrides[main.cliente_http] = _dep
-    return TestClient(main.app)
+    main.app.dependency_overrides[cliente_http] = _dep
+    c = TestClient(main.app)
+    c.__enter__()
+    return c
 
 
 @pytest.fixture(autouse=True)
@@ -72,6 +78,7 @@ def test_mexc_ticker():
 def test_simbolo_no_permitido():
     r = cliente_con(lambda req: httpx.Response(200, json=[])).get("/api/mexc/velas?simbolo=DOGEUSDT")
     assert r.status_code == 422 and "no permitido" in r.json()["error"]
+    assert r.json()["codigo"] == "ENTRADA_INVALIDA" and r.json()["fuente"] == "MEXC"
 
 
 def test_mexc_limite_de_solicitudes_responde_502():
@@ -84,6 +91,7 @@ def test_mexc_limite_de_solicitudes_responde_502():
     r = cliente_con(handler).get("/api/mexc/ticker")
     assert r.status_code == 502
     assert "límite de solicitudes" in r.json()["error"] and len(llamadas) == 3
+    assert r.json()["codigo"] == "FUENTE_NO_DISPONIBLE" and r.json()["fuente"] == "MEXC"
 
 
 def test_polymarket_normaliza_y_ordena():
@@ -101,11 +109,3 @@ def test_polymarket_normaliza_y_ordena():
     assert [m["id"] for m in r["mercados"]] == ["2", "1"]
     assert r["mercados"][0]["resultados"][0] == {"nombre": "Yes", "probabilidad": 0.6}
     assert r["categoria"] == "cripto"
-
-
-def test_ruta_protegida_rechaza_clave(monkeypatch):
-    monkeypatch.setattr(main, "config", type(config)(api_key="secreta"))
-    with TestClient(main.app) as c:
-        assert c.get("/api/control/estado").status_code == 401
-        assert c.get("/api/control/estado", headers={"X-API-Key": "mala"}).status_code == 401
-        assert c.get("/api/control/estado", headers={"X-API-Key": "secreta"}).status_code == 200

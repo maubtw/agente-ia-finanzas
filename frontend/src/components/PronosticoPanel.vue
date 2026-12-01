@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { api, type ModeloEstado, type Pronostico } from '../api'
+import { api, mensajeError, type ModeloEstado, type Pronostico } from '../api'
 
 const estado = ref<ModeloEstado | null>(null)
 const p = ref<Pronostico | null>(null)
@@ -29,7 +29,7 @@ async function cargar() {
       actualizado.value = new Date()
     }
   } catch (e) {
-    error.value = (e as Error).message
+    error.value = mensajeError(e)
   } finally {
     cargando.value = false
   }

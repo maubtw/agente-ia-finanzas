@@ -1,184 +1,103 @@
-"""API del Agente IA Finanzas — v0.2 (datos de mercado y pronóstico del modelo de la práctica)."""
+"""API del Agente IA Finanzas — agente de trading EXCLUSIVAMENTE en simulación (Paper).
+
+Componentes (ver docs/SEGURIDAD.md):
+    data/      proveedores MEXC y Polymarket (solo GET) y el único cliente HTTP con lista blanca
+    features/  variables calculadas solo con información hasta t
+    model/     modelo versionado con model card y hashes
+    strategy/  reglas de entrada, salida e invalidación (las mismas en backtest y en vivo)
+    risk/      motor de riesgo determinista
+    broker/    PaperBroker (único broker que existe)
+    ai/        gateway al LLM local (Ollama)
+    engine/    ciclo del agente
+    storage/   SQLite
+    api/       rutas FastAPI
+"""
 from __future__ import annotations
 
-import datetime as dt
 import logging
-import secrets
 from contextlib import asynccontextmanager
-from typing import AsyncIterator, Callable
 
-import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+from starlette.exceptions import HTTPException
 
-from .config import config
-from .errors import EntradaInvalidaError, ProveedorError
-from .modelo import DIA_MS, DatosInsuficientesError, ModeloCargado, ModeloError
-from .modelo import cargar as cargar_modelo
-from .modelo import construir_entrada
-from .providers import mexc, polymarket
+from . import config as config_mod
+from .api import agente as rutas_agente
+from .api import mercado as rutas_mercado
+from .api import modelo as rutas_modelo
+from .config import verificar_arranque
+from .data.http import crear_cliente
+from .engine.agente import ControlAgente
+from .errors import AppError, ModeloError
+from .model.registro import cargar as cargar_modelo
+from .storage.db import Almacen
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("agente")
 
-TECNOLOGIAS = {
-    "frontend": ["Vue 3", "TypeScript", "Vite"],
-    "backend": ["Python 3.11+", "FastAPI", "httpx", "Uvicorn"],
-    "modelo": ["scikit-learn", "NumPy", "joblib", "contrato de variables con SHA-256"],
-    "fuentes": ["MEXC Spot API v3 (pública)", "Polymarket Gamma API (pública)"],
-    "pruebas": ["pytest", "vue-tsc"],
-}
+# Regla dura: si TRADING_MODE no es "paper" o hay claves de trading en el entorno, la app no se importa
+# y uvicorn no arranca.
+verificar_arranque(config_mod.config)
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI):
-    app.state.http = httpx.AsyncClient(timeout=config.timeout_s, headers={"User-Agent": f"agente-ia-finanzas/{config.version}"})
+    cfg = config_mod.config
+    verificar_arranque(cfg)
+    app.state.almacen = Almacen(cfg.db_path)
+    app.state.control = ControlAgente(app.state.almacen)
+
+    def al_bloquear(evento: dict) -> None:
+        app.state.almacen.registrar_evento("operacion_real_bloqueada", {**evento, "origen": "cliente_http"}, "CRITICAL")
+
+    app.state.http = crear_cliente(cfg, al_bloquear=al_bloquear)
     app.state.modelo, app.state.modelo_error = None, None
     try:
-        app.state.modelo = cargar_modelo(config.modelo_dir)
+        app.state.modelo = cargar_modelo(cfg.modelo_dir)
     except ModeloError as e:
         # El backend sigue sirviendo datos de mercado; /api/pronostico responderá 503 con este motivo.
-        app.state.modelo_error = str(e)
-        log.error("Modelo no cargado: %s", e)
+        app.state.modelo_error = e.mensaje
+        log.error("Modelo no cargado: %s", e.mensaje)
+    app.state.almacen.registrar_evento("arranque", {"version": cfg.version, "modo": cfg.modo,
+                                                    "modelo": app.state.modelo_error or "cargado"})
     yield
     await app.state.http.aclose()
+    app.state.almacen.cerrar()
 
 
-app = FastAPI(title=config.nombre, version=config.version, lifespan=ciclo_de_vida,
-              description="Backend del agente. v0.2: datos de MEXC y Polymarket en solo lectura y "
-                          "pronóstico del siguiente día con el modelo versionado de la práctica.")
-app.add_middleware(CORSMiddleware, allow_origins=config.origenes_cors, allow_methods=["GET"],
-                   allow_headers=["X-API-Key"])
+app = FastAPI(title=config_mod.config.nombre, version=config_mod.config.version, lifespan=ciclo_de_vida,
+              description="Agente de trading académico que opera EXCLUSIVAMENTE en simulación (Paper). "
+                          "Solo consulta datos públicos con GET; no existe ninguna ruta de órdenes reales.")
+app.add_middleware(CORSMiddleware, allow_origins=config_mod.config.origenes_cors,
+                   allow_methods=["GET", "POST", "PUT"], allow_headers=["X-API-Key", "Content-Type"])
 
 
-async def cliente_http(request: Request) -> AsyncIterator[httpx.AsyncClient]:
-    yield request.app.state.http
+@app.exception_handler(AppError)
+async def _app_error(_: Request, e: AppError):
+    if e.status >= 500:
+        log.error("%s [%s]: %s", e.fuente, e.codigo, e.mensaje)
+    return JSONResponse(status_code=e.status, content=e.cuerpo())
 
 
-def _validar_clave(recibida: str | None, esperada: str, variable: str) -> None:
-    if not esperada:
-        raise HTTPException(503, f"{variable} no configurada en el servidor")
-    if not recibida or not secrets.compare_digest(recibida, esperada):
-        raise HTTPException(401, "API key ausente o incorrecta")
+@app.exception_handler(HTTPException)
+async def _http_error(_: Request, e: HTTPException):
+    codigos = {404: "NO_ENCONTRADO", 405: "METODO_NO_PERMITIDO"}
+    return JSONResponse(status_code=e.status_code,
+                        content={"error": str(e.detail), "codigo": codigos.get(e.status_code, "ERROR_HTTP"),
+                                 "fuente": "backend"})
 
 
-def requiere_api_key(x_api_key: str | None = Header(default=None)) -> None:
-    """Protege rutas de control. La clave vive solo en el servidor (BACKEND_API_KEY)."""
-    _validar_clave(x_api_key, config.api_key, "BACKEND_API_KEY")
+@app.exception_handler(RequestValidationError)
+@app.exception_handler(ValidationError)
+async def _validacion(_: Request, e: RequestValidationError | ValidationError):
+    detalles = "; ".join(f"{'.'.join(str(x) for x in err.get('loc', []))}: {err.get('msg')}" for err in e.errors())
+    return JSONResponse(status_code=422, content={"error": f"Entrada inválida: {detalles}",
+                                                  "codigo": "ENTRADA_INVALIDA", "fuente": "backend"})
 
 
-def requiere_clave_modelo(x_api_key: str | None = Header(default=None)) -> None:
-    """Clave exclusiva para verificar el modelo (MODELO_API_KEY). No sirve para rutas de control."""
-    _validar_clave(x_api_key, config.modelo_api_key, "MODELO_API_KEY")
-
-
-def modelo_actual(request: Request) -> ModeloCargado:
-    modelo = getattr(request.app.state, "modelo", None)
-    if modelo is None:
-        motivo = getattr(request.app.state, "modelo_error", None) or "el modelo no se ha cargado"
-        raise HTTPException(503, f"Modelo no disponible: {motivo}")
-    return modelo
-
-
-@app.exception_handler(ProveedorError)
-async def _proveedor(_: Request, e: ProveedorError):
-    return JSONResponse(status_code=e.status, content={"error": e.mensaje, "fuente": e.fuente})
-
-
-@app.exception_handler(DatosInsuficientesError)
-async def _datos(_: Request, e: DatosInsuficientesError):
-    return JSONResponse(status_code=422, content={"error": str(e), "fuente": "MEXC"})
-
-
-@app.exception_handler(ModeloError)
-async def _modelo(_: Request, e: ModeloError):
-    log.error("Falla del modelo: %s", e)
-    return JSONResponse(status_code=500, content={"error": f"Falla del modelo: {e}"})
-
-
-@app.exception_handler(EntradaInvalidaError)
-async def _entrada(_: Request, e: EntradaInvalidaError):
-    return JSONResponse(status_code=422, content={"error": str(e)})
-
-
-@app.get("/api/health")
-async def health():
-    return {"estado": "ok", "version": config.version}
-
-
-@app.get("/api/version")
-async def version():
-    return {"nombre": config.nombre, "version": config.version, "modo": "paper",
-            "trading_real": config.trading_real, "tecnologias": TECNOLOGIAS}
-
-
-@app.get("/api/mexc/ticker")
-async def mexc_ticker(simbolo: str = "BTCUSDT", c: httpx.AsyncClient = Depends(cliente_http)):
-    return await mexc.ticker_24h(c, simbolo)
-
-
-@app.get("/api/mexc/velas")
-async def mexc_velas(simbolo: str = "BTCUSDT", intervalo: str = "1d",
-                     limite: int = Query(30, ge=1, le=1000), c: httpx.AsyncClient = Depends(cliente_http)):
-    return await mexc.velas(c, simbolo, intervalo, limite)
-
-
-@app.get("/api/polymarket/mercados")
-async def polymarket_mercados(limite: int = Query(20, ge=1, le=100), busqueda: str = "",
-                              c: httpx.AsyncClient = Depends(cliente_http)):
-    """Mercados abiertos de Polymarket, solo de la categoría cripto, ordenados por volumen."""
-    return await polymarket.mercados(c, limite, busqueda)
-
-
-@app.get("/api/control/estado", dependencies=[Depends(requiere_api_key)])
-async def control_estado():
-    """Ruta protegida de ejemplo; en versiones siguientes iniciar/pausar/detener vivirán aquí."""
-    return {"agente": "detenido", "trading_real": config.trading_real}
-
-
-@app.get("/api/modelo/estado")
-async def modelo_estado(request: Request):
-    """Qué modelo está cargado (o por qué no). Público: no expone archivos ni claves."""
-    modelo = getattr(request.app.state, "modelo", None)
-    if modelo is None:
-        return {"cargado": False, "motivo": getattr(request.app.state, "modelo_error", None)}
-    return {"cargado": True, **modelo.resumen()}
-
-
-@app.get("/api/modelo/verificar", dependencies=[Depends(requiere_clave_modelo)])
-async def modelo_verificar(modelo: ModeloCargado = Depends(modelo_actual)):
-    """Repite el caso de prueba del contrato y revisa los hashes en disco. Requiere MODELO_API_KEY."""
-    return {"version": modelo.contrato["version"], **modelo.autoverificar()}
-
-
-@app.get("/api/pronostico")
-async def pronostico(simbolo: str = "BTCUSDT", modelo: ModeloCargado = Depends(modelo_actual),
-                     c: httpx.AsyncClient = Depends(cliente_http)):
-    """Rendimiento estimado del siguiente día con velas diarias cerradas. No genera órdenes."""
-    s = mexc.validar_simbolo(simbolo)
-    if s != modelo.contrato["simbolo"]:
-        raise EntradaInvalidaError(f"El modelo {modelo.contrato['version']} solo pronostica "
-                                   f"{modelo.contrato['simbolo']}; se pidió {s}")
-    # Margen de 2 velas: la del día en curso (abierta) se descarta en construir_entrada.
-    datos = await mexc.velas(c, s, "1d", modelo.n_rezagos + 3)
-    entrada = construir_entrada(datos["velas"], modelo.n_rezagos)
-    y = modelo.predecir(entrada["x"])
-    p_t = entrada["precio_t"]
-    emision = dt.datetime.fromtimestamp(entrada["apertura_t_ms"] / 1000, tz=dt.timezone.utc).date()
-    return {
-        "simbolo": s,
-        "modelo": {"version": modelo.contrato["version"], "tipo": modelo.contrato["tipo"],
-                   "sintetico": modelo.contrato["sintetico"]},
-        "fecha_emision": emision.isoformat(),                       # cierre del día t (UTC)
-        "fecha_objetivo": (emision + dt.timedelta(milliseconds=DIA_MS)).isoformat(),  # cierre de t+1
-        "precio_cierre_t": p_t,
-        "rendimiento_estimado": y,
-        "precio_estimado": p_t * (1 + y),
-        "direccion": "sube" if y > 0 else "baja" if y < 0 else "sin cambio",
-        "referencia_cero": {"rendimiento": 0.0, "precio": p_t},
-        "entrada": {"n_rezagos": modelo.n_rezagos, "desde": entrada["primera_fecha_precio"],
-                    "hasta": entrada["ultima_fecha_precio"], "rendimientos": entrada["x"].tolist()},
-        "trading_real": config.trading_real,
-        "aviso": "Pronóstico académico en modo Paper; no es recomendación de inversión.",
-    }
+app.include_router(rutas_mercado.router)
+app.include_router(rutas_modelo.router)
+app.include_router(rutas_agente.router)

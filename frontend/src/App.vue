@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api, type Version } from './api'
+import { api, mensajeError, type Version } from './api'
 import MexcPanel from './components/MexcPanel.vue'
 import PolymarketPanel from './components/PolymarketPanel.vue'
 import PronosticoPanel from './components/PronosticoPanel.vue'
@@ -17,12 +17,13 @@ onMounted(async () => {
   try {
     backend.value = await api.version()
   } catch (e) {
-    backendError.value = (e as Error).message
+    backendError.value = mensajeError(e)
   }
 })
 </script>
 
 <template>
+  <div class="banner-simulacion" role="status">MODO SIMULACIÓN — sin órdenes reales</div>
   <header class="barra">
     <div class="marca">
       <span class="logo" aria-hidden="true">◆</span>

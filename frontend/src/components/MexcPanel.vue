@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { api, type Ticker, type Vela } from '../api'
+import { api, mensajeError, type Ticker, type Vela } from '../api'
 
 const simbolos = ['BTCUSDT', 'ETHUSDT']
 const simbolo = ref('BTCUSDT')
@@ -34,7 +34,7 @@ async function cargar() {
     velas.value = v.velas
     actualizado.value = new Date()
   } catch (e) {
-    error.value = (e as Error).message
+    error.value = mensajeError(e)
   } finally {
     cargando.value = false
   }
