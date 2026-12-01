@@ -3,9 +3,10 @@ import { onMounted, ref } from 'vue'
 import { api, type Version } from './api'
 import MexcPanel from './components/MexcPanel.vue'
 import PolymarketPanel from './components/PolymarketPanel.vue'
+import PronosticoPanel from './components/PronosticoPanel.vue'
 import TechStack from './components/TechStack.vue'
 
-type Fuente = 'mexc' | 'polymarket'
+type Fuente = 'mexc' | 'polymarket' | 'pronostico'
 
 const versionUi = __APP_VERSION__
 const backend = ref<Version | null>(null)
@@ -27,7 +28,7 @@ onMounted(async () => {
       <span class="logo" aria-hidden="true">◆</span>
       <div>
         <h1>Agente IA Finanzas</h1>
-        <p class="sub">Datos de mercado · modo Paper (sin órdenes reales)</p>
+        <p class="sub">Datos de mercado y pronóstico · modo Paper (sin órdenes reales)</p>
       </div>
     </div>
     <div class="versiones">
@@ -44,12 +45,15 @@ onMounted(async () => {
               @click="fuente = 'mexc'">MEXC · cripto spot</button>
       <button role="tab" :aria-selected="fuente === 'polymarket'" :class="{ activo: fuente === 'polymarket' }"
               @click="fuente = 'polymarket'">Polymarket · cripto</button>
+      <button role="tab" :aria-selected="fuente === 'pronostico'" :class="{ activo: fuente === 'pronostico' }"
+              @click="fuente = 'pronostico'">Pronóstico · modelo</button>
     </nav>
 
     <p v-if="backendError" class="aviso">{{ backendError }}</p>
 
     <MexcPanel v-if="fuente === 'mexc'" />
-    <PolymarketPanel v-else />
+    <PolymarketPanel v-else-if="fuente === 'polymarket'" />
+    <PronosticoPanel v-else />
 
     <TechStack :tecnologias="backend?.tecnologias" />
   </main>

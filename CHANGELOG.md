@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Añadido
+- Modelo de pronóstico versionado en `backend/modelos/<versión>/` con `contrato.json`: orden de las 20 variables, objetivo, versiones de scikit-learn/numpy, SHA-256 de cada archivo y caso de prueba.
+- Carga segura: hashes verificados antes de abrir los `.pkl`, versión de scikit-learn comprobada y caso de prueba repetido al arrancar.
+- `GET /api/pronostico`: rendimiento estimado del siguiente día con las últimas 21 velas diarias cerradas y consecutivas (sin rellenar huecos), precio implícito y referencia del pronóstico cero.
+- `GET /api/modelo/estado` y `GET /api/modelo/verificar` (protegida con `MODELO_API_KEY`, clave exclusiva del modelo).
+- `scripts/exportar_modelo.py`: genera un modelo sintético para desarrollo o empaqueta el modelo real de la práctica.
+- Pestaña «Pronóstico · modelo» en la UI, con aviso visible cuando el modelo es sintético.
+- 12 pruebas nuevas (19 en total).
+
 ### Cambiado
 - Polymarket solo muestra mercados de la categoría cripto (etiqueta Crypto de Gamma, `tag_id=21`), ordenados por volumen en la propia API. La respuesta incluye `"categoria": "cripto"`.
 

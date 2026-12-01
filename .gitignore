@@ -21,3 +21,6 @@ dist/
 .idea/
 .DS_Store
 *.log
+
+# Modelo sintético (se regenera con: python -m scripts.exportar_modelo --sintetico)
+backend/modelos/sintetico/

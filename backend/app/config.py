@@ -15,6 +15,11 @@ def _leer_version() -> str:
         return "0.0.0-desconocida"
 
 
+def _ruta_modelo() -> Path:
+    ruta = Path(os.getenv("MODELO_DIR", "backend/modelos/btcusdt-1d-v1")).expanduser()
+    return ruta if ruta.is_absolute() else RAIZ / ruta
+
+
 def _lista(valor: str) -> list[str]:
     return [v.strip() for v in valor.split(",") if v.strip()]
 
@@ -31,6 +36,9 @@ class Config:
     origenes_cors: list[str] = field(
         default_factory=lambda: _lista(os.getenv("CORS_ORIGINS", "http://localhost:5173")))
     api_key: str = field(default_factory=lambda: os.getenv("BACKEND_API_KEY", ""))
+    # Clave exclusiva para verificar el modelo (/api/modelo/verificar); no abre ninguna otra ruta.
+    modelo_api_key: str = field(default_factory=lambda: os.getenv("MODELO_API_KEY", ""))
+    modelo_dir: Path = field(default_factory=_ruta_modelo)
     timeout_s: float = field(default_factory=lambda: float(os.getenv("HTTP_TIMEOUT_S", "10")))
     # Regla del protocolo: nunca se envían órdenes reales. No es configurable.
     trading_real: bool = False

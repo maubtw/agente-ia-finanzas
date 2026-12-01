@@ -52,6 +52,34 @@ export interface Mercado {
   url: string
 }
 
+export interface ModeloEstado {
+  cargado: boolean
+  motivo?: string | null
+  version?: string
+  tipo?: string
+  sintetico?: boolean
+  simbolo?: string
+  n_rezagos?: number
+  objetivo?: string
+  descripcion?: string
+  metricas_va?: Record<string, number> | null
+}
+
+export interface Pronostico {
+  simbolo: string
+  modelo: { version: string; tipo: string; sintetico: boolean }
+  fecha_emision: string
+  fecha_objetivo: string
+  precio_cierre_t: number
+  rendimiento_estimado: number
+  precio_estimado: number
+  direccion: 'sube' | 'baja' | 'sin cambio'
+  referencia_cero: { rendimiento: number; precio: number }
+  entrada: { n_rezagos: number; desde: string; hasta: string; rendimientos: number[] }
+  trading_real: boolean
+  aviso: string
+}
+
 export class ApiError extends Error {}
 
 async function get<T>(ruta: string, params: Record<string, string | number> = {}): Promise<T> {
@@ -75,4 +103,6 @@ export const api = {
     get<Velas>('/api/mexc/velas', { simbolo, intervalo, limite }),
   mercados: (limite = 20, busqueda = '') =>
     get<{ mercados: Mercado[]; categoria: string; fuente: string }>('/api/polymarket/mercados', { limite, busqueda }),
+  modeloEstado: () => get<ModeloEstado>('/api/modelo/estado'),
+  pronostico: (simbolo = 'BTCUSDT') => get<Pronostico>('/api/pronostico', { simbolo }),
 }

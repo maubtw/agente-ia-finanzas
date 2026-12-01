@@ -122,11 +122,27 @@ npm run dev                      # http://localhost:5173
 | GET | `/api/mexc/velas?simbolo=BTCUSDT&intervalo=1d&limite=30` | Velas con marca `cerrada` |
 | GET | `/api/polymarket/mercados?limite=20&busqueda=bitcoin` | Mercados cripto abiertos por volumen |
 | GET | `/api/control/estado` | Protegida con `X-API-Key` (401 si falta o es incorrecta) |
+| GET | `/api/modelo/estado` | Modelo cargado (versión, contrato) o motivo por el que no cargó |
+| GET | `/api/pronostico?simbolo=BTCUSDT` | Rendimiento estimado del siguiente día con las últimas 21 velas diarias cerradas |
+| GET | `/api/modelo/verificar` | Protegida con `MODELO_API_KEY`: repite el caso de prueba del contrato y revisa hashes |
+
+## Modelo de pronóstico
+
+Cada versión vive en `backend/modelos/<versión>/` con `modelo.pkl`, `escalador.pkl` y `contrato.json`. El contrato fija el símbolo, el intervalo, el orden de las 20 variables (`r_t-0 … r_t-19`), el objetivo `y = P_{t+1}/P_t − 1`, las versiones de scikit-learn y numpy, el **SHA-256** de cada archivo y un caso de prueba. Al arrancar, el backend verifica los hashes **antes** de abrir los `.pkl` (un pickle puede ejecutar código), comprueba la versión de scikit-learn y repite el caso de prueba. Si algo no coincide, el modelo no se carga y `/api/pronostico` responde `503` con el motivo.
+
+```bash
+cd backend
+python -m scripts.exportar_modelo --sintetico            # modelo de prueba en modelos/sintetico
+python -m scripts.exportar_modelo --modelo regresion_lineal_avance1.pkl \
+  --escalador escalador_rezagos_avance1.pkl --config config_avance1.json   # modelo real de la práctica
+```
+
+`MODELO_DIR` en `.env` elige qué carpeta se carga. `MODELO_API_KEY` es una clave aparte que solo abre `/api/modelo/verificar`.
 
 ## Pruebas
 
 ```bash
-cd backend && pytest -q          # 7 pruebas, sin salir a internet
+cd backend && pytest -q          # 19 pruebas, sin salir a internet
 cd frontend && npm run build     # verificación de tipos + build de producción
 ```
 
