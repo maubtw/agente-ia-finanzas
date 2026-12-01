@@ -109,11 +109,24 @@ class Simulador:
 
     def paso(self, v: Vela, pronostico: float | None, antiguedad_h: float = 0.0, llm_disponible: bool = True,
              decisor: Decisor | None = None) -> dict:
+        eventos, cuenta, ctx, prop = self._previo(v, pronostico, antiguedad_h, llm_disponible)
+        ia = decisor(ctx, prop, cuenta) if decisor is not None else None
+        return self._final(v, pronostico, eventos, cuenta, ctx, prop, ia)
+
+    async def paso_async(self, v: Vela, pronostico: float | None, antiguedad_h: float, llm_disponible: bool,
+                         decisor_async) -> dict:
+        """Idéntico a `paso`, pero con un decisor asíncrono (el LLM en vivo)."""
+        eventos, cuenta, ctx, prop = self._previo(v, pronostico, antiguedad_h, llm_disponible)
+        ia = await decisor_async(ctx, prop, cuenta) if decisor_async is not None else None
+        return self._final(v, pronostico, eventos, cuenta, ctx, prop, ia)
+
+    def _previo(self, v: Vela, pronostico, antiguedad_h, llm_disponible):
         eventos = self.abrir_dia(v)
         cuenta = self.cerrar_dia(v)
         ctx = self.contexto(v, pronostico, antiguedad_h, llm_disponible)
-        prop = evaluar(ctx, self.params)
-        ia = decisor(ctx, prop, cuenta) if decisor is not None else None
+        return eventos, cuenta, ctx, evaluar(ctx, self.params)
+
+    def _final(self, v, pronostico, eventos, cuenta, ctx, prop, ia) -> dict:
         resultado = self.decidir(v, cuenta, prop, ia)
         return {"fecha": v.fecha, "vela": asdict(v), "pronostico": pronostico, "eventos": eventos,
                 "cuenta": asdict(cuenta), "contexto": asdict(ctx), "propuesta": prop.a_dict(), "ia": ia,

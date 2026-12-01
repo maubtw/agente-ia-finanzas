@@ -1,0 +1,27 @@
+fecha,propuesta,pronostico,llm_valida,llm_accion,llm_confianza,llm_justificacion,error,accion_final,politica,latencia_ms
+2025-08-11,COMPRAR,0.004309,True,COMPRAR,0.85,Pronóstico +0.4309% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3819.4
+2025-09-12,COMPRAR,0.004395,True,COMPRAR,0.85,Pronóstico +0.4395% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3687.6
+2025-09-17,COMPRAR,0.003725,True,COMPRAR,0.95,Pronóstico +0.3725% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3677.4
+2025-10-02,COMPRAR,0.004749,True,COMPRAR,0.85,Pronóstico +0.4749% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3563.6
+2025-12-08,COMPRAR,0.00751,True,COMPRAR,0.85,Pronóstico +0.7510% > δ=0.300% y cierre sobre SMA20,,COMPRAR,LLM confirma con confianza 0.85,3348.8
+2026-01-02,COMPRAR,0.004119,True,COMPRAR,0.85,Pronóstico +0.4119% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3475.5
+2026-01-13,COMPRAR,0.008322,True,COMPRAR,0.95,Pronóstico +0.8322% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3638.8
+2026-03-03,COMPRAR,0.003564,True,COMPRAR,0.95,Pronóstico +0.3564% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3554.8
+2026-03-13,COMPRAR,0.004195,True,COMPRAR,0.85,Pronóstico +0.4195% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3792.6
+2026-04-11,COMPRAR,0.003307,True,COMPRAR,0.95,Pronóstico +0.3307% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3721.7
+2026-04-14,COMPRAR,0.008738,True,COMPRAR,0.95,Pronóstico +0.8738% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3739.2
+2026-04-21,COMPRAR,0.008049,True,COMPRAR,0.95,Pronóstico +0.8049% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3781.4
+2026-05-01,COMPRAR,0.005675,True,COMPRAR,0.85,"Pronóstico +0.5675% > δ=0.300% y cierre sobre SMA20, con confianza del 85% en los datos.",,COMPRAR,LLM confirma con confianza 0.85,3802.0
+2026-05-05,COMPRAR,0.003761,True,COMPRAR,0.95,Pronóstico +0.3761% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3693.1
+2026-06-22,COMPRAR,0.003079,True,COMPRAR,0.85,Pronóstico +0.308% > δ=0.300% y cierre sobre SMA20,,COMPRAR,LLM confirma con confianza 0.85,3319.4
+2026-07-04,COMPRAR,0.003412,True,COMPRAR,0.85,Pronóstico +0.3412% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3671.3
+2026-07-15,COMPRAR,0.003131,True,COMPRAR,0.95,Pronóstico +0.3131% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3692.3
+2026-08-19,COMPRAR,0.01255,True,COMPRAR,0.95,Pronóstico +1.2550% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3701.9
+2026-08-20,COMPRAR,0.008909,True,COMPRAR,0.95,Pronóstico +0.8909% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3577.9
+2026-08-21,COMPRAR,0.007028,True,COMPRAR,0.95,Pronóstico +0.7028% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3622.2
+2026-08-25,COMPRAR,0.010954,True,COMPRAR,0.95,Pronóstico +1.0954% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3660.8
+2026-09-05,COMPRAR,0.006228,True,COMPRAR,0.85,Pronóstico +0.6228% > δ=0.300% y cierre sobre SMA20,,COMPRAR,LLM confirma con confianza 0.85,3432.5
+2026-09-07,COMPRAR,0.008955,True,COMPRAR,0.95,Pronóstico +0.8955% > δ=0.300% y cierre sobre SMA20,,COMPRAR,LLM confirma con confianza 0.95,3350.2
+2026-09-18,COMPRAR,0.005588,True,COMPRAR,0.85,Pronóstico +0.5588% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.85,3669.9
+2026-09-22,COMPRAR,0.003497,True,COMPRAR,0.95,Pronóstico +0.3497% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3628.0
+2026-09-29,COMPRAR,0.003816,True,COMPRAR,0.95,Pronóstico +0.3816% supera el umbral δ=0.300% y el cierre está por encima del SMA20.,,COMPRAR,LLM confirma con confianza 0.95,3699.9

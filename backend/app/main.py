@@ -14,6 +14,8 @@ Componentes (ver docs/SEGURIDAD.md):
 """
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
 from contextlib import asynccontextmanager
 
@@ -30,7 +32,9 @@ from .api import mercado as rutas_mercado
 from .api import modelo as rutas_modelo
 from .config import verificar_arranque
 from .data.http import crear_cliente
+from .ai.gateway import GatewayLLM
 from .engine.agente import ControlAgente
+from .engine.ciclo import AgenteVivo
 from .errors import AppError, ModeloError
 from .model.registro import cargar as cargar_modelo
 from .storage.db import Almacen
@@ -61,9 +65,18 @@ async def ciclo_de_vida(app: FastAPI):
         # El backend sigue sirviendo datos de mercado; /api/pronostico responderá 503 con este motivo.
         app.state.modelo_error = e.mensaje
         log.error("Modelo no cargado: %s", e.mensaje)
+    app.state.gateway = GatewayLLM(app.state.http, cfg.ollama_url, cfg.ollama_modelo, cfg.llm_timeout_s)
+    app.state.agente = AgenteVivo(app.state.almacen, app.state.control, app.state.http, app.state.modelo,
+                                  app.state.gateway)
     app.state.almacen.registrar_evento("arranque", {"version": cfg.version, "modo": cfg.modo,
-                                                    "modelo": app.state.modelo_error or "cargado"})
+                                                    "modelo": app.state.modelo_error or "cargado",
+                                                    "estado_agente": app.state.control.estado})
+    # El bucle solo actúa si el agente está "activo"; el estado se recupera de SQLite tras un reinicio.
+    tarea = asyncio.create_task(app.state.agente.bucle(cfg.ciclo_s))
     yield
+    tarea.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await tarea
     await app.state.http.aclose()
     app.state.almacen.cerrar()
 

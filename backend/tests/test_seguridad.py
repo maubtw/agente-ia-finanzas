@@ -165,7 +165,7 @@ def test_backend_no_arranca_en_modo_real(entorno):
 
 RUTAS_CONTROL = [("POST", "/api/agente/iniciar"), ("POST", "/api/agente/pausar"),
                  ("POST", "/api/agente/detener"), ("PUT", "/api/agente/config"),
-]
+                 ("POST", "/api/agente/ciclo"), ("POST", "/api/agente/kill-switch/restablecer")]
 
 
 @pytest.fixture
