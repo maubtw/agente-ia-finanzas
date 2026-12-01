@@ -1,0 +1,19 @@
+{
+  "version_modelo": "btcusdt-1d-v2",
+  "parametros": {
+    "delta": 0.003,
+    "k_sl": 2.0,
+    "k_tp": 3.0,
+    "dias_max": 10,
+    "antiguedad_max_h": 26.0,
+    "umbral_vol": 0.06438417446514376,
+    "requiere_llm": false
+  },
+  "costos": {
+    "comision": 0.001,
+    "deslizamiento": 0.0005
+  },
+  "capital_inicial": 50000.0,
+  "elegido_en": "VA",
+  "creado": "2026-12-01T19:46:13+00:00"
+}

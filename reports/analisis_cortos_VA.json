@@ -1,0 +1,24 @@
+{
+ "nota": "solo evidencia; la app no puede abrir cortos",
+ "solo_largo": {
+  "rendimiento_neto": 0.020250233352189007,
+  "cagr": 0.015107848172943639,
+  "max_drawdown": -0.026728708775625498,
+  "sharpe": 0.5218362636903724,
+  "sortino": 0.8316951631533346,
+  "profit_factor": 1.294581001815297,
+  "win_rate": 0.4666666666666667,
+  "operaciones": 45,
+  "comisiones_total": 644.8271509005502,
+  "deslizamiento_total": 322.41423895428414,
+  "meses_positivos": 0.47058823529411764
+ },
+ "solo_corto": {
+  "rendimiento_neto": -0.011259492613008959,
+  "max_drawdown": -0.023833250950557328,
+  "sharpe": -0.5450800114496954,
+  "operaciones": 24,
+  "win_rate": 0.5833333333333334,
+  "profit_factor": 0.863780338894145
+ }
+}

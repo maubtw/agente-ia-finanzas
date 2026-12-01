@@ -1,0 +1,153 @@
+{
+ "criterio": "máximo rendimiento neto en VA con ≥5 operaciones; costos 0.10 % + 0.05 %",
+ "ml": {
+  "elegido": 0.003,
+  "tabla": [
+   {
+    "delta": 0.0,
+    "rendimiento_neto": -0.01862098475550633,
+    "cagr": -0.013960521389508207,
+    "max_drawdown": -0.05959183815316349,
+    "sharpe": -0.3334816429943856,
+    "sortino": -0.5040409395319767,
+    "profit_factor": 0.8828073643596435,
+    "win_rate": 0.375,
+    "operaciones": 64,
+    "comisiones_total": 913.1190807353398,
+    "deslizamiento_total": 456.5614696785664,
+    "meses_positivos": 0.35294117647058826
+   },
+   {
+    "delta": 0.001,
+    "rendimiento_neto": -0.027199762889425383,
+    "cagr": -0.02041462516971637,
+    "max_drawdown": -0.0589097630301304,
+    "sharpe": -0.5595408672061715,
+    "sortino": -0.8104608940153324,
+    "profit_factor": 0.7983468541398213,
+    "win_rate": 0.3508771929824561,
+    "operaciones": 57,
+    "comisiones_total": 806.3290371612497,
+    "deslizamiento_total": 403.1667866199982,
+    "meses_positivos": 0.23529411764705882
+   },
+   {
+    "delta": 0.002,
+    "rendimiento_neto": 0.01034054082300262,
+    "cagr": 0.0077241802901550916,
+    "max_drawdown": -0.02964294780647636,
+    "sharpe": 0.2598307955226155,
+    "sortino": 0.4040929040291307,
+    "profit_factor": 1.1151463747334047,
+    "win_rate": 0.4166666666666667,
+    "operaciones": 48,
+    "comisiones_total": 699.50402036988,
+    "deslizamiento_total": 349.75389816642587,
+    "meses_positivos": 0.4117647058823529
+   },
+   {
+    "delta": 0.003,
+    "rendimiento_neto": 0.020250233352189007,
+    "cagr": 0.015107848172943639,
+    "max_drawdown": -0.026728708775625498,
+    "sharpe": 0.5218362636903724,
+    "sortino": 0.8316951631533346,
+    "profit_factor": 1.294581001815297,
+    "win_rate": 0.4666666666666667,
+    "operaciones": 45,
+    "comisiones_total": 644.8271509005502,
+    "deslizamiento_total": 322.41423895428414,
+    "meses_positivos": 0.47058823529411764
+   },
+   {
+    "delta": 0.005,
+    "rendimiento_neto": 0.012586406148573648,
+    "cagr": 0.009399158207706204,
+    "max_drawdown": -0.03025541372804652,
+    "sharpe": 0.35208293797211876,
+    "sortino": 0.5484702876601537,
+    "profit_factor": 1.204196863231013,
+    "win_rate": 0.43333333333333335,
+    "operaciones": 30,
+    "comisiones_total": 423.67932532131,
+    "deslizamiento_total": 211.84142253571278,
+    "meses_positivos": 0.47058823529411764
+   }
+  ]
+ },
+ "lineal": {
+  "elegido": 0.0,
+  "tabla": [
+   {
+    "delta": 0.0,
+    "rendimiento_neto": 0.036524344173787915,
+    "cagr": 0.027194545741134668,
+    "max_drawdown": -0.029334118225996186,
+    "sharpe": 0.6782389463324912,
+    "sortino": 1.1074498227214755,
+    "profit_factor": 1.2546019479333146,
+    "win_rate": 0.4909090909090909,
+    "operaciones": 55,
+    "comisiones_total": 773.0258637906198,
+    "deslizamiento_total": 386.51726020356483,
+    "meses_positivos": 0.5294117647058824
+   },
+   {
+    "delta": 0.001,
+    "rendimiento_neto": -0.015337573174132535,
+    "cagr": -0.011494067480189218,
+    "max_drawdown": -0.04389255938527603,
+    "sharpe": -0.30812192575915914,
+    "sortino": -0.44339811522602246,
+    "profit_factor": 0.8789137341151364,
+    "win_rate": 0.4222222222222222,
+    "operaciones": 45,
+    "comisiones_total": 608.4246098766499,
+    "deslizamiento_total": 304.21433932999685,
+    "meses_positivos": 0.29411764705882354
+   },
+   {
+    "delta": 0.002,
+    "rendimiento_neto": -0.028795635301720468,
+    "cagr": -0.02161683333609765,
+    "max_drawdown": -0.05482505729026932,
+    "sharpe": -0.6072948039372378,
+    "sortino": -0.8500564070935679,
+    "profit_factor": 0.7879317106660639,
+    "win_rate": 0.3953488372093023,
+    "operaciones": 43,
+    "comisiones_total": 576.376160706,
+    "deslizamiento_total": 288.1886910521395,
+    "meses_positivos": 0.29411764705882354
+   },
+   {
+    "delta": 0.003,
+    "rendimiento_neto": -0.045583819309443774,
+    "cagr": -0.03429414153457111,
+    "max_drawdown": -0.048904481371431996,
+    "sharpe": -1.113124822800632,
+    "sortino": -1.500813696191674,
+    "profit_factor": 0.5786701086546459,
+    "win_rate": 0.3333333333333333,
+    "operaciones": 33,
+    "comisiones_total": 438.32766596217,
+    "deslizamiento_total": 219.16360679071462,
+    "meses_positivos": 0.17647058823529413
+   },
+   {
+    "delta": 0.005,
+    "rendimiento_neto": -0.02150035631679914,
+    "cagr": -0.01612517813994019,
+    "max_drawdown": -0.03636815913014635,
+    "sharpe": -0.6324292061793405,
+    "sortino": -0.8741126188734244,
+    "profit_factor": 0.6703072846214324,
+    "win_rate": 0.36363636363636365,
+    "operaciones": 22,
+    "comisiones_total": 290.2974462899699,
+    "deslizamiento_total": 145.1485493314295,
+    "meses_positivos": 0.23529411764705882
+   }
+  ]
+ }
+}
