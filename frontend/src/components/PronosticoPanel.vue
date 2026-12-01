@@ -43,7 +43,7 @@ onMounted(cargar)
     <div class="panel-cab">
       <h2>Pronóstico del siguiente día</h2>
       <div class="acciones">
-        <span v-if="estado?.cargado" class="chip">modelo {{ estado.version }}</span>
+        <span v-if="estado?.cargado" class="chip">modelo {{ estado.version }} · {{ estado.estimador }}</span>
         <button :disabled="cargando" @click="cargar">{{ cargando ? 'Calculando…' : 'Actualizar' }}</button>
       </div>
     </div>
@@ -68,19 +68,20 @@ onMounted(cargar)
 
       <figure class="grafica">
         <svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img"
-             :aria-label="`Los ${p.entrada.n_rezagos} rendimientos diarios usados como entrada`">
+             :aria-label="`Los 20 rendimientos diarios rezagados usados como entrada`">
           <line x1="0" x2="600" y1="60" y2="60" stroke="currentColor" stroke-opacity="0.3" vector-effect="non-scaling-stroke" />
           <rect v-for="(b, i) in barras" :key="i" :x="b.x" :y="b.y" :width="b.w" :height="b.h"
                 :class="b.sube ? 'barra-sube' : 'barra-baja'" />
         </svg>
         <figcaption>
-          Entrada: {{ p.entrada.n_rezagos }} rendimientos diarios con cierres del {{ p.entrada.desde }} al
-          {{ p.entrada.hasta }} (solo velas cerradas; la del día en curso se excluye)
+          20 rendimientos rezagados hasta el {{ p.entrada.hasta }} (de {{ p.entrada.n_variables }} variables: además
+          dist. SMA20 {{ (p.variables.dist_sma20 * 100).toFixed(2) }} %, vol20 {{ (p.variables.vol20 * 100).toFixed(2) }} %,
+          RSI14 {{ p.variables.rsi14.toFixed(1) }}, ATR14 {{ (p.variables.atr14_pct * 100).toFixed(2) }} %). Solo velas cerradas.
         </figcaption>
       </figure>
 
       <p class="nota">
-        {{ estado?.objetivo }} · {{ p.aviso }} Trading real: desactivado.
+        {{ estado?.objetivo }} · En TE este modelo <strong>no superó</strong> al pronóstico cero (ver docs/MODELO.md). {{ p.aviso }} Trading real: desactivado.
         <template v-if="actualizado"> · Calculado {{ actualizado.toLocaleString('es-MX') }}</template>
       </p>
     </template>

@@ -1,17 +1,31 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { api, mensajeError, type Version } from './api'
+import AgentePanel from './components/AgentePanel.vue'
+import BacktestPanel from './components/BacktestPanel.vue'
+import DecisionesPanel from './components/DecisionesPanel.vue'
 import MexcPanel from './components/MexcPanel.vue'
 import PolymarketPanel from './components/PolymarketPanel.vue'
 import PronosticoPanel from './components/PronosticoPanel.vue'
 import TechStack from './components/TechStack.vue'
 
-type Fuente = 'mexc' | 'polymarket' | 'pronostico'
+type Fuente = 'agente' | 'decisiones' | 'backtest' | 'mexc' | 'polymarket' | 'pronostico'
+
+const PESTANAS: { id: Fuente; nombre: string }[] = [
+  { id: 'agente', nombre: 'Agente' },
+  { id: 'decisiones', nombre: 'Decisiones' },
+  { id: 'backtest', nombre: 'Backtest' },
+  { id: 'pronostico', nombre: 'Pronóstico' },
+  { id: 'mexc', nombre: 'MEXC · datos' },
+  { id: 'polymarket', nombre: 'Polymarket · informativo' },
+]
 
 const versionUi = __APP_VERSION__
 const backend = ref<Version | null>(null)
 const backendError = ref('')
-const fuente = ref<Fuente>('mexc')
+const inicial = window.location.hash.slice(1) as Fuente
+const fuente = ref<Fuente>(PESTANAS.some((t) => t.id === inicial) ? inicial : 'agente')
+watch(fuente, (f) => history.replaceState(null, '', `#${f}`))
 
 onMounted(async () => {
   try {
@@ -29,7 +43,7 @@ onMounted(async () => {
       <span class="logo" aria-hidden="true">◆</span>
       <div>
         <h1>Agente IA Finanzas</h1>
-        <p class="sub">Datos de mercado y pronóstico · modo Paper (sin órdenes reales)</p>
+        <p class="sub">Agente de trading BTCUSDT · modelo + reglas + LLM + motor de riesgo · solo simulación (Paper)</p>
       </div>
     </div>
     <div class="versiones">
@@ -41,18 +55,17 @@ onMounted(async () => {
   </header>
 
   <main class="contenido">
-    <nav class="selector" role="tablist" aria-label="Fuente de datos">
-      <button role="tab" :aria-selected="fuente === 'mexc'" :class="{ activo: fuente === 'mexc' }"
-              @click="fuente = 'mexc'">MEXC · cripto spot</button>
-      <button role="tab" :aria-selected="fuente === 'polymarket'" :class="{ activo: fuente === 'polymarket' }"
-              @click="fuente = 'polymarket'">Polymarket · cripto</button>
-      <button role="tab" :aria-selected="fuente === 'pronostico'" :class="{ activo: fuente === 'pronostico' }"
-              @click="fuente = 'pronostico'">Pronóstico · modelo</button>
+    <nav class="selector" role="tablist" aria-label="Secciones">
+      <button v-for="t in PESTANAS" :key="t.id" role="tab" :aria-selected="fuente === t.id"
+              :class="{ activo: fuente === t.id }" @click="fuente = t.id">{{ t.nombre }}</button>
     </nav>
 
     <p v-if="backendError" class="aviso">{{ backendError }}</p>
 
-    <MexcPanel v-if="fuente === 'mexc'" />
+    <AgentePanel v-if="fuente === 'agente'" />
+    <DecisionesPanel v-else-if="fuente === 'decisiones'" />
+    <BacktestPanel v-else-if="fuente === 'backtest'" />
+    <MexcPanel v-else-if="fuente === 'mexc'" />
     <PolymarketPanel v-else-if="fuente === 'polymarket'" />
     <PronosticoPanel v-else />
 

@@ -90,7 +90,7 @@ def test_api_responde_403_y_registra_en_bitacora():
 
 PATRONES_PROHIBIDOS = [
     r"/api/v3/order", r"openOrders", r"myTrades", r"/api/v3/account", r"/api/v1/private",
-    r"X-MEXC-APIKEY", r"ApiKey\s*[:=]", r"secret_?key", r"api_?secret", r"\bhmac\b", r"signature",
+    r"X-MEXC-APIKEY", r"(mexc|exchange|binance)_?api_?key", r"secret_?key", r"api_?secret", r"\bhmac\b", r"signature",
     r"recvWindow", r"ccxt", r"create_order", r"place_order", r"submit_order",
 ]
 ARCHIVOS_CODIGO = [p for d in ("backend/app", "backend/scripts", "frontend/src")

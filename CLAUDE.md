@@ -20,11 +20,14 @@ Proyecto académico: agente IA financiero en modo **Paper**. Lee este archivo an
 - Código, comentarios, UI y mensajes en **español**.
 - Versión en `VERSION` (SemVer). Al publicar: actualizar `VERSION`, `frontend/package.json` (`version`), el badge del README y `CHANGELOG.md`, luego `git tag vX.Y.Z`.
 - Cada endpoint nuevo lleva prueba en `backend/tests/`.
-- Proveedores de datos en `backend/app/providers/`, uno por fuente, devolviendo JSON normalizado.
+- Proveedores de datos en `backend/app/data/`, uno por fuente, devolviendo JSON normalizado.
 
-## Siguiente trabajo (ver hoja de ruta del README)
-- v0.2.0: cargar modelo y escalador versionados de la práctica (BTC/USDT diario, 20 rezagos) con contrato de variables y exponer `/api/pronostico`.
-- v0.3.0: simulador Paper (capital 50,000 USDT, costo 0.0 %, sin apalancamiento ni cortos, respeta tamaño mínimo y precisión del par) y SQLite idempotente por vela.
+## Arquitectura (v1.0.0)
+- Backend por módulos en `backend/app/`: data, features, model, strategy, risk, broker (solo PaperBroker), ai, engine, storage, api.
+- Toda salida HTTP pasa por `data/http.py` (lista blanca). No agregar rutas ni métodos ahí sin justificar que son de solo lectura.
+- Backtest y vivo comparten `engine/nucleo.py::Simulador`; no duplicar lógica de reglas, riesgo o ejecución.
+- TE ya se evaluó una vez: no reajustar modelo, δ ni límites mirando TE.
+- Las pruebas no salen a internet (`tests/conftest.py` apunta a hosts `.invalid`).
 
 ## Nota abierta
 El protocolo del curso pide UI en **React + TypeScript**; el equipo eligió **Vue + TypeScript** para esta entrega. Confirmar con el profesor antes de v0.4.0.

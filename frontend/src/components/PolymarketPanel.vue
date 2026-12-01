@@ -37,6 +37,8 @@ onMounted(cargar)
       </form>
     </div>
 
+    <p class="nota">Solo informativo: el agente <strong>no opera</strong> en Polymarket, y estos textos nunca entran a las
+      reglas ni al prompt del LLM.</p>
     <p v-if="error" class="aviso">Polymarket: {{ error }}</p>
     <p v-else-if="!cargando && actualizado && !mercados.length" class="nota">Sin mercados cripto abiertos que coincidan.</p>
 
